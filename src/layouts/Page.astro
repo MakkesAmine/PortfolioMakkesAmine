@@ -1,0 +1,61 @@
+---
+import { Font } from 'astro:assets';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import type { Lang, Text } from '../data/types';
+import { LANGS, link, say } from '../i18n';
+import { SITE } from '../data/site';
+
+interface Props {
+  lang: Lang;
+  title: Text;
+  description: Text;
+  /** Address of the page without its language, such as "/work/fleetly/". */
+  path: string;
+  /** Out of the search engines. */
+  hidden?: boolean;
+}
+const { lang, title, description, path, hidden } = Astro.props;
+const at = (l: Lang) => new URL(link(l, path), Astro.site).href;
+const person = {
+  '@context': 'https://schema.org', '@type': 'Person', name: SITE.name, jobTitle: say(SITE.job, lang), url: at('en'),
+  address: { '@type': 'PostalAddress', addressLocality: 'Tunis', addressCountry: 'TN' }, alumniOf: 'ESPRIT', sameAs: [SITE.linkedin, SITE.github],
+};
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{say(title, lang)}</title>
+    <meta name="description" content={say(description, lang)} />
+    <Font cssVariable="--code" preload />
+    <Font cssVariable="--read" preload />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#101c2e" />
+    <meta name="color-scheme" content="dark" />
+    {hidden ? <meta name="robots" content="noindex" /> : (
+      <>
+        <link rel="canonical" href={at(lang)} />
+        {LANGS.map((l) => <link rel="alternate" hreflang={l} href={at(l)} />)}
+        <link rel="alternate" hreflang="x-default" href={at('en')} />
+        <meta property="og:type" content="website" />
+        <meta property="og:title" content={say(title, lang)} />
+        <meta property="og:description" content={say(description, lang)} />
+        <meta property="og:url" content={at(lang)} />
+        <meta property="og:image" content={new URL('/share.jpg', Astro.site).href} />
+        <meta property="og:locale" content={lang === 'fr' ? 'fr_FR' : 'en_US'} />
+        <meta name="twitter:card" content="summary_large_image" />
+        <script is:inline type="application/ld+json" set:html={JSON.stringify(person)} />
+      </>
+    )}
+  </head>
+  <body>
+    <a class="skip" href="#main">{say({ en: 'Skip to the content', fr: 'Aller au contenu' }, lang)}</a>
+    <canvas id="threads" aria-hidden="true"></canvas>
+    <Header lang={lang} path={path} bare={hidden} />
+    <main id="main" tabindex="-1"><slot /></main>
+    <slot name="after" />
+    <script>import '../scripts/main';</script>
+  </body>
+</html>

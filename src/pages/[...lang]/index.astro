@@ -1,0 +1,26 @@
+---
+import Page from '../../layouts/Page.astro';
+import Hero from '../../components/Hero.astro';
+import Work from '../../components/Work.astro';
+import Project from '../../components/Project.astro';
+import Tools from '../../components/Tools.astro';
+import Path from '../../components/Path.astro';
+import Contact from '../../components/Contact.astro';
+import Viewer from '../../components/Viewer.astro';
+import { PROJECTS } from '../../data/projects';
+import { SITE } from '../../data/site';
+import type { Lang } from '../../data/types';
+import { both } from '../../i18n';
+
+export const getStaticPaths = () => both({});
+const { lang } = Astro.props as { lang: Lang };
+---
+<Page lang={lang} title={SITE.title} description={SITE.description} path="/">
+  <Hero lang={lang} />
+  <Work lang={lang} />
+  {PROJECTS.map((p) => <Project project={p} lang={lang} />)}
+  <Tools lang={lang} />
+  <Path lang={lang} />
+  <Contact lang={lang} />
+  <Viewer lang={lang} slot="after" />
+</Page>

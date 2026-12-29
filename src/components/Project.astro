@@ -1,0 +1,53 @@
+---
+import Figure from './Figure.astro';
+import Gallery from './Gallery.astro';
+import type { Lang, Project } from '../data/types';
+import { link, say } from '../i18n';
+
+interface Props {
+  project: Project;
+  lang: Lang;
+  /** At the top of its case study, the name is the title of the page. */
+  open?: boolean;
+}
+const { project: p, lang, open = false } = Astro.props;
+const Title = open ? 'h1' : 'h2';
+---
+<article class:list={['project', { flip: p.flip, open }]} id={open ? 'case' : p.slug} data-scene={p.scene}>
+  <div class="tell">
+    <Title>{p.name}</Title>
+    <p class="lede">{say(p.lede, lang)}</p>
+    {!open && <p>{say(p.problem, lang)}</p>}
+    <p class="proof"><span>{say(p.claim.before, lang)}</span> <span class="chip" data-gold>{say(p.claim.gold, lang)}</span> <span>{say(p.claim.after, lang)}</span></p>
+    <p>{say(p.how, lang)}</p>
+    <p class="stack">{p.stack}</p>
+    <p class="go">
+      {!open && <a class="btn" href={link(lang, `/work/${p.slug}/`)}>{say({ en: 'Read the case study', fr: 'Lire l’étude de cas' }, lang)}<span class="unseen">{` : ${p.name}`}</span></a>}
+      {p.live && <a class={open ? 'btn' : 'lnk'} href={p.live}>{say({ en: 'Try it live', fr: 'Essayer en ligne' }, lang)}<span class="unseen">{` : ${p.name}`}</span></a>}
+      {p.code && <a class={open && !p.live ? 'btn' : 'lnk'} href={p.code}>{say({ en: 'Code on GitHub', fr: 'Code sur GitHub' }, lang)}<span class="unseen">{` : ${p.name}`}</span></a>}
+    </p>
+    {p.note && <p class="note">{say(p.note, lang)}</p>}
+  </div>
+  <Figure project={p} lang={lang} />
+  <Gallery shots={p.shots} name={p.name} lang={lang} />
+</article>
+<style>
+  .project { display: grid; grid-template-columns: 5fr 7fr; column-gap: clamp(28px, 5vw, 88px); align-items: center; padding: 16vh var(--side) 10vh; }
+  .project.flip { grid-template-columns: 7fr 5fr; }
+  .flip .tell { order: 2; } .flip :global(figure) { order: 1; } .flip :global(.reel) { order: 3; }
+  .open { padding-top: 110px; }
+  .tell p { margin-top: 14px; color: var(--dim); max-width: 36em; }
+  h1, h2 { font: 600 clamp(2rem, 3.6vw, 3.6rem)/1.05 var(--code); letter-spacing: -.05em; text-shadow: var(--halo); }
+  .tell p { text-shadow: var(--halo); }
+  .tell .lede { color: var(--text); font-size: clamp(1.2rem, 1.6vw, 1.5rem); line-height: 1.35; font-weight: 500; text-wrap: balance; }
+  .tell .proof { color: var(--text); font-weight: 600; font-size: 1.18rem; line-height: 1.75; }
+  .chip { text-shadow: none; }
+  .tell .stack { font: 500 .95rem/1.6 var(--read); border-top: 1px solid var(--line); padding-top: 14px; margin-top: 20px; }
+  .tell .go { color: var(--text); margin-top: 26px; }
+  .go a { text-shadow: none; }
+  .tell .btn { color: var(--ink); }
+  .tell .note { font-size: .95rem; }
+  :global(.plain) .project { display: block; }
+  @media (scripting: none) { .project { display: block; } }
+  @media (max-width: 860px) { .project, .project.flip { display: block; padding-block: 12vh 4vh; } .project.open { padding-top: 96px; } }
+</style>

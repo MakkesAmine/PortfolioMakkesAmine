@@ -1,0 +1,60 @@
+---
+import { PROJECTS, TOOLS, serves } from '../data/projects';
+import type { Lang } from '../data/types';
+import { say } from '../i18n';
+
+const { lang } = Astro.props as { lang: Lang };
+const half = Math.ceil(TOOLS.length / 2), sides = [TOOLS.slice(0, half), TOOLS.slice(half)];
+const first = TOOLS[0]!.tools[0]!;
+const rows = (n: number) => say({ en: `(${n} ${n > 1 ? 'rows' : 'row'})`, fr: `(${n} ligne${n > 1 ? 's' : ''})` }, lang);
+---
+<section class="tools" id="tools" data-scene="tools">
+  <h2 class="query small"><span class="l"><b>SELECT</b> tool, project <b>FROM</b> work</span><span class="l"><b>WHERE</b> tool = <span class="tag" id="tool">{first}</span> <span class="count" id="tool-count" data-one={rows(1)} data-many={rows(2)}>{rows(serves(first).length)}</span></span></h2>
+  <div class="loom" data-fig>
+    {sides.map((shelves, i) => (
+      <div class:list={['side', i ? 'after' : 'before']}>
+        {shelves.map((shelf) => (
+          <div class="shelf">
+            <h3>{say(shelf.name, lang)}</h3>
+            <ul>{shelf.tools.map((t) => <li><span data-tool={serves(t).map((p) => p.slug).join(' ')}>{t}</span> <span class="in">{serves(t).map((p) => p.name).join(', ')}</span></li>)}</ul>
+          </div>
+        ))}
+      </div>
+    ))}
+    <ul class="made" aria-hidden="true">{PROJECTS.map((p) => <li><span data-project={p.slug}>{p.name}</span></li>)}</ul>
+  </div>
+</section>
+<style>
+  .tools { padding: 16vh var(--side) 10vh; }
+  h2 .tag { font-size: .92em; line-height: 1.2; }
+  h2 .count { font-size: .6em; margin-left: .4em; }
+  .loom { display: grid; grid-template-columns: 1fr auto 1fr; margin-top: 5vh; }
+  .side { display: grid; align-content: space-between; row-gap: 26px; }
+  .after { order: 3; justify-items: end; } .made { order: 2; }
+  .shelf { display: grid; grid-template-columns: 7.2em auto; }
+  .after .shelf { grid-template-columns: auto 7.2em; }
+  .after h3 { order: 2; text-align: right; } .after li { text-align: right; }
+  h3 { font: 500 1rem/2.15 var(--read); color: var(--dim); }
+  .side li { line-height: 2.1; white-space: nowrap; }
+  .side [data-tool] { display: inline-block; padding: 0 8px; font: 600 1.12rem/1.95 var(--code); letter-spacing: -.03em; text-shadow: var(--halo); cursor: default; border-radius: 5px; transition: color .15s; }
+  .side [data-tool].lit { color: var(--gold); }
+  .made { display: grid; align-content: space-around; justify-items: center; }
+  .made span { display: block; padding: 6px 12px; font: 600 clamp(1.15rem, 1.7vw, 1.6rem)/1.2 var(--code); letter-spacing: -.04em; white-space: nowrap; text-shadow: var(--halo); transition: color .15s; }
+  .made .lit { color: var(--gold); }
+  /* The threads say it to the eye; these words say it to everyone else */
+  .in { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  :global(.plain) .made { display: none; }
+  :global(.plain) .loom { display: grid !important; }
+  :global(.plain) .in { position: static; width: auto; height: auto; clip-path: none; color: var(--dim); white-space: normal; }
+  @media (scripting: none) { .made { display: none; } .in { position: static; width: auto; height: auto; clip-path: none; color: var(--dim); } }
+  @media print { .made { display: none; } .in { position: static; width: auto; height: auto; clip-path: none; } .loom { display: block; } .side li { white-space: normal; } }
+  @media (max-width: 1100px) and (min-width: 861px) { .shelf, .after .shelf { grid-template-columns: auto; } .after h3 { order: 0; } h3 { line-height: 1.5; } }
+  @media (max-width: 860px) {
+    .tools { padding-block: 12vh 4vh; }
+    .loom { grid-template-columns: auto auto; justify-content: space-between; }
+    .side { grid-column: 1; row-gap: 14px; } .before { margin-bottom: 14px; }
+    .shelf, .after .shelf { grid-template-columns: auto; } .after { order: 0; justify-items: start; } .after h3 { order: 0; text-align: left; } .after li { text-align: left; }
+    h3 { font-size: .9rem; line-height: 1.6; } .side li { line-height: 1.8; } .side [data-tool] { font-size: .98rem; line-height: 1.8; padding: 0 6px 0 0; }
+    .made { grid-area: 1 / 2 / 3 / 3; justify-items: end; } .made span { font-size: .98rem; padding: 4px 0 4px 6px; max-width: 7.2em; white-space: normal; text-align: right; }
+  }
+</style>

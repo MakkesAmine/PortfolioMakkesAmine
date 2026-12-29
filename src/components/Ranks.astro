@@ -1,0 +1,24 @@
+---
+import type { Lang, Text } from '../data/types';
+import { say } from '../i18n';
+
+const { lang } = Astro.props as { lang: Lang };
+const ranks: [Text, Text][] = [
+  [{ en: 'First suggestion', fr: 'Première suggestion' }, { en: '37.4%', fr: '37,4 %' }],
+  [{ en: 'Second or third', fr: 'Deuxième ou troisième' }, { en: '24.5%', fr: '24,5 %' }],
+  [{ en: 'Fourth or fifth', fr: 'Quatrième ou cinquième' }, { en: '12.8%', fr: '12,8 %' }],
+  [{ en: 'Not in the list', fr: 'Absent de la liste' }, { en: '25.3%', fr: '25,3 %' }],
+];
+---
+<ol class="ranks">
+  {ranks.map(([name, share]) => <li><span>{say(name, lang)}</span> <b>{say(share, lang)}</b></li>)}
+</ol>
+<style>
+  /* The heights are those of the threads: see src/threads/scenes/route.ts */
+  .ranks { list-style: none; position: absolute; inset: 0 10% 0 0; }
+  li { position: absolute; right: 0; height: 8.5%; display: flex; align-items: flex-end; gap: .7em; padding-bottom: 7px; font-size: 1.05rem; line-height: 1.1; color: var(--dim); white-space: nowrap; text-shadow: var(--halo); }
+  li:nth-child(1) { top: 0; } li:nth-child(2) { top: 30.2%; } li:nth-child(3) { top: 52.92%; } li:nth-child(4) { top: 68.82%; }
+  b { font: 600 1.18em/1 var(--code); letter-spacing: -.03em; color: var(--text); }
+  li:last-child b { color: #ff9a86; }
+  @media (max-width: 860px) { li { font-size: .95rem; padding-bottom: 4px; } }
+</style>

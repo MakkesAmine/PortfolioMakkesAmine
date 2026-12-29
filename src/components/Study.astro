@@ -1,0 +1,76 @@
+---
+import type { Lang, Project } from '../data/types';
+import { link, say } from '../i18n';
+
+interface Props { project: Project; next: Project; lang: Lang }
+const { project, next, lang } = Astro.props;
+const s = project.study;
+---
+<section class="study" id="study" data-scene="study">
+  <div class="margin" data-fig></div>
+  <div class="text">
+    <div data-part="problem">
+      <h2>{say({ en: 'The problem', fr: 'Le problème' }, lang)}</h2>
+      {s.problem.map((p) => <p>{say(p, lang)}</p>)}
+    </div>
+    <div data-part="path">
+      <h2>{say({ en: 'The way of a request', fr: 'Le chemin d’une demande' }, lang)}</h2>
+      <ol class="way">
+        {s.path.map((step) => <li><i data-stop aria-hidden="true"></i><strong>{say(step.who, lang)}</strong> {say(step.does, lang)}</li>)}
+      </ol>
+    </div>
+    <div data-part="decisions">
+      <h2>{say({ en: 'What was chosen, and why', fr: 'Ce qui a été choisi, et pourquoi' }, lang)}</h2>
+      {s.decisions.map((d) => (
+        <div class="choice">
+          <h3>{say(d.kept, lang)}</h3>
+          <p class="not"><span>{say({ en: 'Set aside:', fr: 'Écarté :' }, lang)}</span> {say(d.instead, lang)}</p>
+          <p>{say(d.why, lang)}</p>
+        </div>
+      ))}
+    </div>
+    <div data-part="measures">
+      <h2>{say({ en: 'What was measured', fr: 'Ce qui a été mesuré' }, lang)}</h2>
+      <p class="setting">{say(s.setting, lang)}</p>
+      <ul class="figures">
+        {s.measures.map((m) => <li><i data-stop aria-hidden="true"></i><b>{say(m.value, lang)}</b> <span>{say(m.what, lang)}</span></li>)}
+      </ul>
+    </div>
+    <div data-part="limits">
+      <h2>{say({ en: 'What it does not do', fr: 'Ce qu’il ne fait pas' }, lang)}</h2>
+      <ul class="limits">{s.limits.map((l) => <li>{say(l, lang)}</li>)}</ul>
+      <p class="more"><span>{say({ en: 'Next project', fr: 'Projet suivant' }, lang)}</span> <a href={link(lang, `/work/${next.slug}/`)}>{next.name}</a> <a class="lnk" href={`${link(lang)}#work`}>{say({ en: 'All the projects', fr: 'Tous les projets' }, lang)}</a></p>
+    </div>
+  </div>
+</section>
+<style>
+  .study { display: grid; grid-template-columns: 4fr 7fr; column-gap: clamp(40px, 6vw, 110px); padding: 14vh var(--side) 6vh; }
+  .text { max-width: 47rem; }
+  [data-part] { padding-bottom: 13vh; }
+  h2 { font: 600 clamp(1.5rem, 2.5vw, 2.3rem)/1.15 var(--code); letter-spacing: -.045em; margin-bottom: .8em; text-wrap: balance; }
+  h2, h3, p, li { text-shadow: var(--halo); }
+  p + p { margin-top: 1em; }
+  [data-part='problem'] p { font-size: 1.22rem; line-height: 1.6; }
+  /* The golden thread runs from one step to the next */
+  .way { display: grid; row-gap: 34px; }
+  .way li, .figures li { position: relative; font-size: 1.1rem; color: var(--dim); text-wrap: pretty; }
+  .way strong { display: block; color: var(--text); font-size: 1.25rem; line-height: 1.35; margin-bottom: 4px; }
+  i { position: absolute; left: calc(-1 * clamp(26px, 3vw, 52px)); top: .82em; width: 0; height: 0; }
+  .choice + .choice { margin-top: 46px; }
+  h3 { font-size: 1.25rem; line-height: 1.35; }
+  .choice p { color: var(--dim); margin-top: 6px; }
+  .choice .not { margin-top: 4px; }
+  .not span { color: #ff9a86; font-weight: 600; }
+  .choice p:last-child { color: var(--text); margin-top: 10px; }
+  .setting { color: var(--dim); }
+  .figures { display: grid; row-gap: 26px; margin-top: 34px; }
+  .figures b { display: block; color: var(--text); font: 600 clamp(1.5rem, 2.3vw, 2.1rem)/1.2 var(--code); letter-spacing: -.045em; }
+  .figures i { top: clamp(.9rem, 1.38vw, 1.26rem); }
+  .limits { display: grid; row-gap: 16px; }
+  .limits li { padding-left: 22px; position: relative; }
+  .limits li::before { content: ''; position: absolute; left: 0; top: .78em; width: 10px; height: 2px; background: #ff9a86; }
+  .more { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 22px; margin-top: 11vh; }
+  .more span { color: var(--dim); flex-basis: 100%; }
+  .more a:not(.lnk) { font: 600 clamp(1.5rem, 2.5vw, 2.3rem)/1.2 var(--code); letter-spacing: -.045em; text-decoration-thickness: 2px; text-decoration-color: var(--gold); text-underline-offset: 8px; }
+  @media (max-width: 860px) { .study { display: block; padding: 8vh var(--side) 0 50px; } .margin { display: none; } [data-part] { padding-bottom: 9vh; } i { left: -20px; } }
+</style>

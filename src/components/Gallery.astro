@@ -1,0 +1,54 @@
+---
+import { getImage, Image } from 'astro:assets';
+import { picture } from '../data/images';
+import type { Lang, Shot } from '../data/types';
+import { say } from '../i18n';
+
+interface Props { shots: Shot[]; name: string; lang: Lang }
+const { shots, name, lang } = Astro.props;
+const all = await Promise.all(shots.map(async (s) => {
+  const src = picture(s.image), wide = Math.min(src.width, 1500);
+  return { ...s, src, wide, full: (await getImage({ src, width: wide, quality: 84 })).src };
+}));
+---
+<div class="reel" role="group" aria-label={say({ en: `Pictures of ${name}`, fr: `Images de ${name}` }, lang)}>
+  <ul class="shots">
+    {all.map((s) => (
+      <li>
+        <button type="button" class="shot" data-full={s.full} data-wide={s.wide}>
+          <Image src={s.src} width={800} height={500} widths={[400, 560, 800, 1120].filter((w) => w <= s.src.width)} sizes="(max-width: 860px) 80vw, 30vw" quality={80} alt="" />
+          <span>{say(s.text, lang)}</span>
+        </button>
+      </li>
+    ))}
+  </ul>
+  <div class="drive">
+    <div class="line" aria-hidden="true"><i></i></div>
+    <button type="button" class="back" aria-label={say({ en: 'Previous picture', fr: 'Image précédente' }, lang)}><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
+    <button type="button" class="run" aria-pressed="false" aria-label={say({ en: 'Pause the pictures', fr: 'Arrêter le défilement' }, lang)}><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path class="pause" d="M8.5 5.5v13M15.5 5.5v13" /><path class="play" d="M8 5l11 7-11 7z" /></svg></button>
+    <button type="button" class="next" aria-label={say({ en: 'Next picture', fr: 'Image suivante' }, lang)}><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
+  </div>
+</div>
+<style>
+  /* Three pictures of the same size on a wide screen, one and a piece of the next on a phone. The strip goes from edge to edge. */
+  .reel { --gap: clamp(14px, 1.8vw, 26px); grid-column: 1 / -1; margin: 6vh calc(-1 * var(--side)) 0; }
+  .shots { display: flex; gap: var(--gap); padding: 10px var(--side) 30px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--side); scrollbar-width: none; mask-image: linear-gradient(90deg, transparent, #000 var(--side) calc(100% - var(--side)), transparent); }
+  li { flex: 0 0 calc((100% - 2 * var(--gap)) / 3); scroll-snap-align: start; }
+  .shot { display: block; width: 100%; padding: 0; border: 0; background: none; color: var(--dim); font: 500 1rem/1.4 var(--read); text-align: left; text-wrap: pretty; cursor: zoom-in; }
+  .shot img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: 50% 0; border-radius: 9px; background: var(--panel); box-shadow: 0 0 0 1px var(--line), 0 10px 22px rgb(4 9 18 / .35); transition: transform .22s var(--out), box-shadow .22s; }
+  .shot span { display: block; margin-top: 12px; text-shadow: var(--halo); transition: color .15s; }
+  .shot:active img { transform: scale(.985); }
+  @media (hover: hover) { .shot:hover img { transform: translateY(-4px); box-shadow: 0 0 0 2px var(--gold), 0 14px 26px rgb(4 9 18 / .5); } .shot:hover span { color: var(--text); } }
+  .drive { display: flex; align-items: center; gap: 6px; padding: 0 var(--side); }
+  /* Where the strip is: a length of golden thread on a grey one */
+  .line { position: relative; flex: 1; height: 3px; margin-right: 14px; background: var(--line); overflow: hidden; }
+  .line i { position: absolute; inset: 0; background: var(--gold); transform-origin: 0 50%; transform: scaleX(.375); }
+  .drive button { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 9px; background: none; color: var(--dim); cursor: pointer; transition: color .15s, background-color .15s, transform .16s var(--out); }
+  .drive button:active { transform: scale(.95); }
+  @media (hover: hover) { .drive button:hover { color: var(--text); background: rgb(127 196 255 / .1); } }
+  svg { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .play, [aria-pressed='true'] .pause { display: none; }
+  [aria-pressed='true'] .play { display: block; fill: currentColor; }
+  .run[aria-pressed='true'] { color: var(--gold); }
+  @media (max-width: 860px) { .reel { margin-top: 28px; } li { flex-basis: 82%; } .shots { padding-bottom: 18px; } }
+</style>

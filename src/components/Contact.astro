@@ -1,0 +1,45 @@
+---
+import { CONTACT_EMAIL } from 'astro:env/server';
+import { SITE } from '../data/site';
+import type { Lang } from '../data/types';
+import { say } from '../i18n';
+
+const { lang } = Astro.props as { lang: Lang };
+if (!CONTACT_EMAIL) console.warn('CONTACT_EMAIL is empty: the contact section only shows LinkedIn and GitHub.');
+---
+<section class="contact" id="contact" data-scene="contact">
+  <div class="in">
+    <p class="query" aria-hidden="true"><span class="l"><b>UPDATE</b> team</span><span class="l"><b>SET</b> engineer =</span></p>
+    <h2><span class="unseen">Contact : </span><span class="tag" data-tag>{SITE.name}</span></h2>
+    <p class="say">{say({ en: 'Available now, in English or French.', fr: 'Disponible tout de suite, en français ou en anglais.' }, lang)}</p>
+    <p class="go">
+      {CONTACT_EMAIL && <a class="btn" href={`mailto:${CONTACT_EMAIL}`}>{say({ en: 'Write to me', fr: 'M’écrire' }, lang)}</a>}
+      <a class={CONTACT_EMAIL ? 'lnk' : 'btn'} href={SITE.linkedin}>LinkedIn</a> <a class="lnk" href={SITE.github}>GitHub</a>
+    </p>
+    {CONTACT_EMAIL && (
+      <p class="mail">
+        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+        <button type="button" class="copy" data-text={CONTACT_EMAIL} data-done={say({ en: 'Copied', fr: 'Copié' }, lang)}>{say({ en: 'Copy', fr: 'Copier' }, lang)}</button>
+        <span class="unseen" role="status"></span>
+      </p>
+    )}
+  </div>
+</section>
+<style>
+  .contact { min-height: 92svh; display: grid; grid-template-columns: 46.5fr 53.5fr; align-items: center; }
+  .in { grid-column: 2; padding-right: var(--side); }
+  h2 { margin: 5vh 0; padding-left: 20%; font: 600 clamp(1.5rem, 3.05vw, 3.05rem)/1.3 var(--code); letter-spacing: -.02em; }
+  .tag { white-space: nowrap; }
+  .mail { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 22px; text-shadow: var(--halo); }
+  .mail a { font: 600 clamp(1.05rem, 1.5vw, 1.35rem)/1.6 var(--code); letter-spacing: -.03em; text-decoration-color: var(--line); text-decoration-thickness: 1px; text-underline-offset: 6px; }
+  .copy { min-width: 84px; padding: 9px 14px; border: 0; border-radius: 8px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); color: var(--dim); font: 600 1rem/1.2 var(--read); cursor: pointer; transition: color .15s, transform .16s var(--out); }
+  .copy:active { transform: scale(.97); }
+  .copy.done { color: var(--gold); }
+  @media (hover: hover) { .mail a:hover { text-decoration-color: var(--gold); } .copy:hover { color: var(--text); } }
+  @media (max-width: 860px) {
+    .contact { display: block; padding: 46svh var(--side) 22vh; min-height: 0; }
+    .in { padding: 0; }
+    .query { padding-left: 34px; }
+    h2 { margin: 18px 0 22px; padding: 0; font-size: 1.5rem; }
+  }
+</style>

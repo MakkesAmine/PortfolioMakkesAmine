@@ -1,0 +1,22 @@
+---
+import Page from '../layouts/Page.astro';
+
+const title = { en: 'Page not found, Amine Makkes', fr: 'Page introuvable, Amine Makkes' };
+---
+<Page lang="en" title={title} description={title} path="/" hidden>
+  <section class="lost" data-scene="lost">
+    <div class="in">
+      <p class="query" aria-hidden="true"><span class="l"><b>SELECT</b> page <b>FROM</b> site</span><span class="l"><b>WHERE</b>  url = here;</span></p>
+      <h1 class="count" data-tag>(0 rows)</h1>
+      <p class="say">This page does not exist, or no longer does.</p>
+      <p class="say" lang="fr">Cette page n’existe pas, ou n’existe plus.</p>
+      <p class="go"><a class="btn" href="/">Back to the home page</a> <a class="lnk" href="/fr/" lang="fr">Revenir à l’accueil</a></p>
+    </div>
+  </section>
+</Page>
+<style>
+  .lost { min-height: 100svh; display: grid; align-items: center; padding: 110px var(--side) 60px; }
+  .in { margin-left: 42%; }
+  h1 { margin: 26px 0; font-size: clamp(1.6rem, 3vw, 3rem); color: var(--text); width: fit-content; }
+  @media (max-width: 860px) { .in { margin-left: 0; } h1 { margin-left: 40px; } }
+</style>

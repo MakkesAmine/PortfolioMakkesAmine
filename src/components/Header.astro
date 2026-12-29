@@ -1,0 +1,75 @@
+---
+import { Image } from 'astro:assets';
+import me from '../assets/me/amine.webp';
+import type { Lang } from '../data/types';
+import { link, say } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  path: string;
+  /** On a page without the usual sections, every link leads to the home page. */
+  bare?: boolean;
+}
+const { lang, path, bare = false } = Astro.props;
+const home = link(lang);
+---
+<header class="top">
+  <a class="me" href={path === '/' && !bare ? '#top' : home}><Image src={me} width={72} height={90} alt="" loading="eager" /><span>Amine Makkes</span></a>
+  <nav aria-label={say({ en: 'Main', fr: 'Principale' }, lang)}>
+    <a href={`${home}#work`}>{say({ en: 'Work', fr: 'Projets' }, lang)}</a>
+    <a href={`${home}#path`}>{say({ en: 'Path', fr: 'Parcours' }, lang)}</a>
+    <a href={`${bare ? home : ''}#contact`}>Contact</a>
+    <i class="mark" aria-hidden="true"></i>
+  </nav>
+  <div class="tools">
+    <button type="button" id="calm" aria-pressed="false">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><g class="wild"><path d="M3 8c3-5 5 5 9 0s6 5 9 0M3 13c3-5 5 5 9 0s6 5 9 0M3 18c3-5 5 5 9 0s6 5 9 0"/></g><g class="tidy"><path d="M3 7h18M3 12h18M3 17h18"/></g></svg>
+      <span>{say({ en: 'Hold still', fr: 'Figer les fils' }, lang)}</span>
+    </button>
+    <div class="langs" role="group" aria-label={say({ en: 'Language', fr: 'Langue' }, lang)}>
+      <a href={link('en', path)} lang="en" hreflang="en" aria-current={lang === 'en' ? 'true' : undefined}>EN<span class="unseen">, English</span></a>
+      <a href={link('fr', path)} lang="fr" hreflang="fr" aria-current={lang === 'fr' ? 'true' : undefined}>FR<span class="unseen">, français</span></a>
+    </div>
+  </div>
+</header>
+<style>
+  /* The bar: bare over the first screen, solid as soon as the page moves under it */
+  .top { position: fixed; inset: 14px calc(var(--side) - 14px) auto; z-index: 5; display: flex; align-items: center; gap: 12px; padding: 7px 8px 7px 14px; border-radius: 14px; transition: background-color .25s, box-shadow .25s; }
+  .top.on { background: var(--bar); box-shadow: inset 0 0 0 1px var(--line), 0 12px 32px rgb(4 9 18 / .45); }
+  .top a, .top button { font: 600 1rem/1 var(--read); text-decoration: none; color: var(--dim); transition: color .15s, background-color .15s, transform .16s var(--out); }
+  .top button { background: none; border: 0; cursor: pointer; }
+  .top button:active, nav a:active { transform: scale(.97); }
+  .top .me { display: flex; align-items: center; gap: 11px; margin-right: auto; color: var(--text); font-weight: 700; min-height: 44px; }
+  /* The small portrait comes when the large one has left */
+  .me img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; object-position: 50% 14%; box-shadow: 0 0 0 2px var(--gold); transition: opacity .25s, transform .25s var(--out); }
+  .top:not(.past) .me img { opacity: 0; transform: scale(.9); }
+  .me span { transition: transform .25s var(--out); }
+  .top:not(.past) .me span { transform: translateX(-47px); }
+  nav { position: relative; display: flex; gap: 2px; }
+  nav a { display: grid; place-items: center; height: 44px; padding: 0 17px; border-radius: 9px; }
+  nav a[aria-current] { color: var(--text); }
+  /* Where you are: a short length of the golden thread, that slides */
+  .mark { position: absolute; left: 0; bottom: 3px; width: 100px; height: 3px; background: var(--gold); transform-origin: 0 50%; transform: scaleX(0); transition: transform .32s var(--out), opacity .2s; opacity: 0; }
+  .tools { display: flex; align-items: center; gap: 8px; }
+  #calm { display: flex; align-items: center; gap: 9px; height: 44px; padding: 0 13px; border-radius: 9px; }
+  svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  g { transition: opacity .2s, transform .2s var(--out); transform-origin: 50% 50%; }
+  .tidy, [aria-pressed='true'] .wild { opacity: 0; transform: scaleY(.4); }
+  [aria-pressed='true'] .tidy { opacity: 1; transform: none; }
+  #calm[aria-pressed='true'] { color: var(--gold); }
+  .langs { display: flex; padding: 3px; border-radius: 10px; background: #0d1727; box-shadow: inset 0 0 0 1px var(--line); }
+  .langs a { display: grid; place-items: center; width: 42px; height: 38px; border-radius: 7px; font-size: .95rem; }
+  .langs [aria-current] { background: #2a3f60; color: var(--text); }
+  @media (hover: hover) { nav a:hover, #calm:hover { color: var(--text); background: rgb(127 196 255 / .1); } .langs a:hover { color: var(--text); } }
+  @media (max-width: 1240px) { .me span { white-space: nowrap; } }
+  @media (scripting: none) { .top { background: var(--bar); } .top:not(.past) .me img { opacity: 1; transform: none; } .top:not(.past) .me span { transform: none; } }
+  @media (max-width: 860px) {
+    .top { inset: 8px 8px auto; padding: 4px 6px 4px 12px; gap: 6px; }
+    #calm { padding: 0 11px; }
+    #calm span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    /* The menu goes down, where the thumb is */
+    nav { position: fixed; left: 50%; bottom: max(12px, env(safe-area-inset-bottom)); translate: -50% 0; padding: 5px; border-radius: 14px; background: var(--bar); box-shadow: inset 0 0 0 1px var(--line), 0 12px 32px rgb(4 9 18 / .55); }
+    nav a { padding: 0 18px; }
+    .mark { bottom: 7px; }
+  }
+</style>

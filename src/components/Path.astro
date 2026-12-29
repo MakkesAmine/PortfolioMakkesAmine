@@ -1,0 +1,50 @@
+---
+import { BADGES, LANGUAGES, PATH } from '../data/path';
+import type { Lang } from '../data/types';
+import { say } from '../i18n';
+
+const { lang } = Astro.props as { lang: Lang };
+---
+<section class="path" id="path" data-scene="path">
+  <h2 class="query small"><span class="l"><b>SELECT</b> * <b>FROM</b> path <b>ORDER BY</b> date;</span></h2>
+  <div class="rail" data-fig></div>
+  <div class="school" aria-hidden="true"><i></i></div>
+  <ol class="steps">
+    {PATH.map((s) => (
+      <li class={s.kind}>
+        <span class="time">{say(s.time, lang)}</span>
+        <strong>{say(s.title, lang)}</strong>
+        <span>{say(s.text, lang)}</span>
+        {s.kind === 'next' && <a class="lnk" href="#contact">{say({ en: 'Write to me', fr: 'M’écrire' }, lang)}</a>}
+      </li>
+    ))}
+  </ol>
+  <dl>
+    <div><dt>{say({ en: 'Training badges', fr: 'Badges de formation' }, lang)}</dt>{BADGES.map((b) => <dd lang="en">{b}</dd>)}</div>
+    <div><dt>{say({ en: 'Languages', fr: 'Langues' }, lang)}</dt><dd>{say(LANGUAGES, lang)}</dd></div>
+  </dl>
+</section>
+<style>
+  .path { --gap: 24px; padding: 14vh var(--side) 8vh; }
+  .rail { height: 34vh; }
+  .school, .steps { display: grid; grid-template-columns: repeat(7, 1fr); column-gap: var(--gap); }
+  /* ESPRIT holds the three internships and ends with the degree */
+  .school i { grid-column: 2 / 6; height: 13px; margin: 0 calc(-16px - var(--gap)) 22px 7px; border: solid var(--gold); border-width: 0 2px 2px; border-radius: 0 0 5px 5px; }
+  .steps li { display: flex; flex-direction: column; gap: 4px; text-shadow: var(--halo); }
+  .steps .time { color: var(--key); font: 600 1rem/1.3 var(--code); letter-spacing: -.03em; min-height: 2.6em; }
+  strong { font-size: 1.15rem; line-height: 1.3; }
+  .steps span { color: var(--dim); font-size: 1rem; line-height: 1.45; text-wrap: pretty; }
+  .now strong, .next strong { color: var(--gold); }
+  .next .time { color: var(--gold); }
+  .lnk { align-self: flex-start; margin-top: 6px; }
+  dl { display: flex; flex-wrap: wrap; gap: 20px 60px; margin-top: 7vh; text-shadow: var(--halo); }
+  dt { font-weight: 600; } dd { color: var(--dim); }
+  @media (max-width: 1240px) { .path { --gap: 14px; } .steps .time, .steps span { font-size: .93rem; } strong { font-size: 1.05rem; } }
+  @media (max-width: 860px) {
+    .rail { height: 150px; }
+    .school { display: none; }
+    .steps { grid-template-columns: 1fr; row-gap: 26px; }
+    .steps .time, .steps span { font-size: 1rem; min-height: 0; } strong { font-size: 1.15rem; }
+    .stage { margin-left: 4px; padding-left: 18px; border-left: 2px solid var(--gold); }
+  }
+</style>

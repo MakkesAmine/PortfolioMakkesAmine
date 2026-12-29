@@ -1,0 +1,21 @@
+---
+import Page from '../../../layouts/Page.astro';
+import Project from '../../../components/Project.astro';
+import Study from '../../../components/Study.astro';
+import Contact from '../../../components/Contact.astro';
+import Viewer from '../../../components/Viewer.astro';
+import { PROJECTS } from '../../../data/projects';
+import type { Lang, Project as Work } from '../../../data/types';
+import { both } from '../../../i18n';
+
+export const getStaticPaths = () =>
+  PROJECTS.flatMap((project, i) => both({ project, next: PROJECTS[(i + 1) % PROJECTS.length]! }).map((r) => ({ ...r, params: { ...r.params, slug: project.slug } })));
+const { lang, project, next } = Astro.props as { lang: Lang; project: Work; next: Work };
+const title = { en: `${project.name}, a case study by Amine Makkes`, fr: `${project.name}, étude de cas d’Amine Makkes` };
+---
+<Page lang={lang} title={title} description={project.study.summary} path={`/work/${project.slug}/`}>
+  <Project project={project} lang={lang} open />
+  <Study project={project} next={next} lang={lang} />
+  <Contact lang={lang} />
+  <Viewer lang={lang} slot="after" />
+</Page>

@@ -1,0 +1,29 @@
+---
+import type { Lang } from '../data/types';
+import { say } from '../i18n';
+
+const { lang } = Astro.props as { lang: Lang };
+---
+<dialog id="zoom" aria-label={say({ en: 'Screenshot', fr: 'Capture d’écran' }, lang)}>
+  <figure><img alt="" width="1200" height="750" /><figcaption><span class="words"></span> <b class="rank"></b></figcaption></figure>
+  <button type="button" class="back" aria-label={say({ en: 'Previous', fr: 'Précédente' }, lang)}><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
+  <button type="button" class="next" aria-label={say({ en: 'Next', fr: 'Suivante' }, lang)}><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
+  <button type="button" class="shut" aria-label={say({ en: 'Close', fr: 'Fermer' }, lang)}><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+</dialog>
+<style>
+  dialog { position: fixed; inset: 0; margin: auto; width: 100vw; height: 100dvh; max-width: none; max-height: none; border: 0; padding: 0; background: none; color: var(--text); overflow: hidden; }
+  dialog[open] { display: grid; place-items: center; }
+  dialog::backdrop { background: rgb(8 14 25 / .93); }
+  figure { width: min(1360px, 100vw - 2 * max(var(--side), 76px), (100dvh - 150px) * 1.6); }
+  /* A small picture stays sharp: it is never blown up much beyond its size */
+  figure.small { max-width: 1000px; }
+  img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: 50% 0; background: var(--panel); border-radius: 12px; box-shadow: 0 0 0 1px var(--line), 0 30px 80px rgb(0 0 0 / .6); }
+  figcaption { display: flex; justify-content: space-between; gap: 20px; margin-top: 14px; font-size: 1.05rem; }
+  b { font: 600 1rem/1.6 var(--code); color: var(--dim); white-space: nowrap; }
+  button { position: absolute; width: 48px; height: 48px; display: grid; place-items: center; border: 0; border-radius: 12px; background: #1b2d49; color: var(--text); cursor: pointer; transition: background-color .15s, transform .16s var(--out); }
+  button:active { transform: scale(.95); }
+  svg { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .back { left: 16px; top: calc(50% - 24px); } .next { right: 16px; top: calc(50% - 24px); } .shut { right: 16px; top: 16px; }
+  @media (hover: hover) { button:hover { background: #2a3f60; } }
+  @media (max-width: 860px) { figure { width: min(100vw - 16px, (100dvh - 170px) * 1.6); } .back, .next { top: auto; bottom: 20px; } .back { left: calc(50% - 56px); } .next { right: calc(50% - 56px); } }
+</style>
