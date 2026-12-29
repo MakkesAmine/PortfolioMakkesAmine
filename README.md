@@ -1,5 +1,7 @@
 # Portfolio of Amine Makkes
 
+**[Open the site](https://amine-makkes-portfolio.vercel.app)**, in English or [in French](https://amine-makkes-portfolio.vercel.app/fr/)
+
 Every project starts from disorder and puts it in order. This site shows it with threads: they cross the page, tangle between two sections, and settle into the figure of the next project. A golden one goes from the number in the text to its proof in the figure.
 
 | First screen | A project and its figure |
